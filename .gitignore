@@ -1,0 +1,9 @@
+# Compiled output
+/out/
+*.class
+
+# The serialized fleet is created by running the program
+FleetData.db
+
+# macOS
+.DS_Store
