@@ -40,9 +40,9 @@ Cesur Ertekin
             - spend mutator - returns true if permitted
             - parseCsv [class] - makes a Boat from a CSV line
         - FleetManagement [class]
-            - main, runMenu, printFleet, addBoat, removeBoat, requestExpense
-            - findBoat, promptForLine (private helpers)
-            - loadFleetFromCsv, loadFleetFromDb, saveFleetToDb
+            - main (public)
+            - private: runMenu, printFleet, addBoat, removeBoat, requestExpense,
+              findBoat, promptForLine, loadFleetFromCsv, loadFleetFromDb, saveFleetToDb
 
 - Overall control
     - Imperative: load fleet, loop menu until X, save fleet
