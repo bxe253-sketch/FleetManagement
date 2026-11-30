@@ -3,92 +3,46 @@ Cesur Ertekin
 
 - Analysis
     - Domain
-        - Entities of the problem domain
-            - Coconut Grove Sailing Club
-            - Commodore [Actor]
-            - Fleet of boats
-            - Boats
-            - Type of boat (sailing, power)
-            - CSV file of boats
-            - DB file of boats
+        - Commodore [Actor]
+        - Fleet
+        - Boats (sailing or power)
+        - CSV file, DB file
     - Function points
-        - Commodore
-            - Print the fleet report
-            - Add a boat
-            - Remove a boat
-            - Request to spend money on a boat
-            - Exit
-        - Boats (not an actor)
-            - Permit or refuse an expense (no more may be spent than the boat cost to buy)
-            - Record a permitted expense
-        - Fleet Management System (not an actor)
-            - Load the fleet from the CSV file (first run)
-            - Load the fleet from the DB file (later runs)
-            - Save the fleet to the DB file on exit
+        - Commodore: print fleet, add boat, remove boat, request expense, exit
+        - Boat: permit expense only if total spent stays within purchase price, record it
+        - System: load fleet from CSV (first run) or DB (later runs), save to DB on exit
     - Scenarios
-        - Typical sequence of events
-            - Fleet is loaded from FleetData.csv
-            - Commodore prints the fleet report
-            - Commodore adds a boat from a line of CSV data
-            - Commodore requests an expense on a boat - it is authorized
-            - Commodore requests an expense that is too big - it is not permitted, amount left is shown
-            - Commodore removes a boat
-            - Commodore asks for a boat that does not exist - "Cannot find boat" is shown
-            - Commodore exits, the fleet is saved to FleetData.db
-            - Next run, the fleet is loaded from FleetData.db
-        - Ensure all entities and functions are identified
+        - Load fleet from CSV, print report
+        - Add a boat, spend on a boat (authorized), spend too much (not permitted)
+        - Remove a boat, ask for a missing boat (cannot find)
+        - Exit and save, next run loads from DB
 
 - Design
     - Classes and objects
-        - Boat
-        - BoatType (enum, SAILING or POWER)
-        - FleetManagement (main class)
-    - Data of classes and objects
+        - Boat, BoatType (enum SAILING/POWER), FleetManagement (main)
+    - Data
         - Boat
             - Type [instance] - BoatType,not final,private,not accessible,immutable
             - Name [instance] - String,not final,private,accessible,immutable
-            - Year of manufacture [instance] - short,not final,private,not accessible,immutable
+            - Year [instance] - short,not final,private,not accessible,immutable
             - Make/model [instance] - String,not final,private,not accessible,immutable
-            - Length in feet (up to 100) [instance] - byte,not final,private,not accessible,immutable
-            - Purchase price (under $1,000,000) [instance] - double,not final,private,accessible,immutable
+            - Length [instance] - byte,not final,private,not accessible,immutable
+            - Purchase price [instance] - double,not final,private,accessible,immutable
             - Expenses [instance] - double,not final,private,accessible,mutable
-            - CSV separator, field count and field positions [class] - String/int,final,private,not accessible,immutable
-            - No expenses (0.0) [class] - double,final,private,not accessible,immutable
-            - Money tolerance (half a cent) [class] - double,final,private,not accessible,immutable
-            - Description width and costs format [class] - int/String,final,public,accessible,immutable
         - FleetManagement
             - Keyboard [class] - Scanner,final,private,not accessible,immutable
-            - DB file name "FleetData.db" [class] - String,final,private,not accessible,immutable
-            - Menu options and prompts [class] - String,final,private,not accessible,immutable
-            - The fleet [local to main, passed as a parameter] - ArrayList<Boat>,not final,mutable
-    - Methods of classes and objects
+            - DB file name [class] - String,final,private,not accessible,immutable
+            - Fleet [local to main] - ArrayList<Boat>,not final,mutable
+    - Methods
         - Boat
-            - For objects
-                - Constructor - takes type, name, year, make/model, length, price; default expenses is 0.0
-                - toString - one line of the fleet report
-                - getName accessor
-                - getPurchasePrice accessor
-                - getExpenses accessor
-                - getAmountLeftToSpend - purchase price minus expenses
-                - spend mutator - adds the expense only if it is permitted, returns true or false
-            - For the class (static)
-                - parseCsv - makes a Boat from one line of CSV data
-        - FleetManagement
-            - For the class (static)
-                - main - loads the fleet, runs the menu, saves the fleet
-                - runMenu - (P)rint, (A)dd, (R)emove, (E)xpense, e(X)it until X
-                - promptForLine (private helper) - prints a prompt, reads a line
-                - printFleet - prints every boat and the totals
-                - addBoat - adds a boat from CSV data
-                - removeBoat - removes a boat by name
-                - requestExpense - asks a boat to spend money
-                - findBoat (private helper) - finds a boat by name, ignoring case
-                - loadFleetFromCsv - reads the text file
-                - loadFleetFromDb - reads the object file
-                - saveFleetToDb - writes the object file
+            - Constructor (expenses start at 0), toString
+            - getName, getPurchasePrice, getExpenses, getAmountLeftToSpend
+            - spend mutator - returns true if permitted
+            - parseCsv [class] - makes a Boat from a CSV line
+        - FleetManagement [class]
+            - main, runMenu, printFleet, addBoat, removeBoat, requestExpense
+            - findBoat, promptForLine (private helpers)
+            - loadFleetFromCsv, loadFleetFromDb, saveFleetToDb
 
 - Overall control
-    - Use imperative techniques
-    - If there is a command line argument, load from the CSV file, otherwise load from the DB file
-    - Loop: show the menu, do the chosen option, until the user exits
-    - On exit, save the fleet to the DB file
+    - Imperative: load fleet, loop menu until X, save fleet
